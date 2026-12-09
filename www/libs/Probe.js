@@ -5,17 +5,18 @@ var os     = require("os");
 var config = require("./config");
 var PLATFORM = os.platform();
 
-function Probe( mode ){
+function Probe( mode, paths ){
     mode = mode || config.probe_analysis_mode;
+    paths = paths || {};
     if( mode !== "online" && mode !== "offline")
         throw new Error( 'Mode is either "online" or "offline": ' + mode);
 
     var mmt_service_name = "probe_" + mode + "_d",
-        mmt_license_file = "/opt/mmt/probe/bin/license.key",
-        mmt_config_file  = "/opt/mmt/probe/conf/" + mode + ".conf";
+        mmt_license_file = paths.licenseFile || "/opt/mmt/probe/bin/license.key",
+        mmt_config_file  = paths.configFile || "/opt/mmt/probe/conf/" + mode + ".conf";
 
     //FOR testing only
-    if( PLATFORM == "darwin" ){
+    if( PLATFORM == "darwin" && paths.configFile === undefined ){
       mmt_config_file = './test/online.conf'
     }
 
@@ -97,7 +98,7 @@ function Probe( mode ){
         fs.readFile( mmt_config_file, {
           encoding: 'utf8'
         }, function (err, content) {
-          if (err) return cb(err);
+          if (err) return callback(err);
           var arr = content.split('\n');
           //for each line
           for( var i=0; i<arr.length; i++ ){

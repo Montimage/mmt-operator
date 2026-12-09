@@ -1,0 +1,10 @@
+{
+  "name": "snappy",
+  "version": "7.4.4",
+  "description": "Callback-compatible wrapper for snappy 7 used by kafka-node",
+  "main": "index.js",
+  "license": "MIT",
+  "dependencies": {
+    "snappy7": "npm:snappy@7.4.4"
+  }
+}

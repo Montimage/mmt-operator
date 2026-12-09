@@ -14,7 +14,7 @@ const config = require("../config.json"),
     os = require("os"),
     moment = require('moment'),
     CleanCSS = require('clean-css'),
-    UglifyJS = require("uglify-es"),
+    UglifyJS = require("uglify-js"),
       
     VERSION = require("../version.json"),
     PLATFORM = os.platform(),

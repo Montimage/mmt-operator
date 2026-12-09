@@ -1,4 +1,3 @@
-const request = require('request');
 const nativeKafka  = require('kafka-node');
 
 //TODO: to update when upload to musa server
@@ -95,13 +94,17 @@ function receiveMessage (message) {
    //raise alert
    if( timeDiff < 5*60*1000 ){
       console.log( "Detected violation for 2factors authentication" );
-      const requestOptions = {};
       //call this dummy url to generate alerts/violations
-      request( HOST_NAME  + "/musa/dummy/violation/authentication", requestOptions, function (error, response, body) {
-         if( error )
+      fetch( HOST_NAME  + "/musa/dummy/violation/authentication" )
+         .then(function(response) {
+            return response.text();
+         })
+         .then(function(body) {
+            console.log( body );
+         })
+         .catch(function(error) {
             console.error( error );
-         console.log( body );
-      })
+         });
    }
    
    oldData.date      = date;

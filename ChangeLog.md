@@ -1,3 +1,9 @@
+# Unreleased
+- update Node.js dependencies and migrate the application to socket.io 4, mongodb 7, jsonwebtoken 9, multer 2, and Pug templates
+- replace deprecated or vulnerable dependencies, including `request` and `ip`, and update the vendored browser libraries used by the dashboard
+- install locked production dependencies when building the container image, pin the patched Node.js/Alpine base image, and remove npm from the runtime image
+- stop tracking generated `node_modules` content in the repository; install dependencies with `npm ci` instead
+
 # v1.7.7 (23 May 2025 - by HN)
 - support `mqtt` input mode
 - fixed bug when using MongoDB 5.x, 6.x, 7.x

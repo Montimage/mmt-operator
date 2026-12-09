@@ -38,6 +38,9 @@ sudo apt-get install -y mongodb-org
 ```bash
  cd www
  
+ #install dependencies from package-lock.json
+ npm ci
+
  #update configuration in config.json if need
      
  #start

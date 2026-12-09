@@ -1,0 +1,19 @@
+extends user-layout
+
+block body
+    form( method="POST" )
+        .form-group
+            label( for="version" ) Version 
+            textarea.form-control( type="text", id="version", name="version", disabled, rows=4)
+               | #{ version }
+        .form-group
+            label( for="deviceID" ) Device ID 
+            input.form-control( type="text", id="deviceID", name="deviceID", value=deviceID, disabled)
+        .form-group
+            label( for="expiredOn" ) Licence expires on
+            input.form-control( type="text", id="expiredOn", name="expiredOn", value=expiredOn, disabled)
+        .form-group
+            label( for="serialKey" ) Update the licence key
+            input.form-control( required, type="text", id="serialKey", name="serialKey")
+        .form-group
+            button.btn.btn-success.btn-block( type="submit", disabled ) Update

@@ -489,7 +489,10 @@ $(function () {
 
         // Get the raw SVG string and curate it
         var content = svg[0].outerHTML.trim();
-        canvg(canvas[0], content);
+        var renderer = canvg.Canvg.fromString(canvas[0].getContext('2d'), content);
+        var rendering = renderer.render().catch(function (err) {
+          console.error('Cannot render SVG export', err);
+        });
 
         //temporary replace the svg by the canvas
         //the svg will be put back after rendering image
@@ -497,11 +500,15 @@ $(function () {
 
         return {
           svg: svg,
-          canvas: canvas
+          canvas: canvas,
+          rendering: rendering
         };
-      });
+      }).get();
       //return;
       // At this point the container has no SVG, it only has HTML and Canvases.
+      Promise.all(elements.map(function (element) {
+        return element.rendering;
+      })).then(function () {
       html2canvas(targetElem, {
         //allowTaint: true,
         letterRendering: true,
@@ -541,6 +548,7 @@ $(function () {
             setTimeout(render_image, 1000, index + 1);
         }
       });// end html2canvas
+      });
     }
     render_image(0);
 
