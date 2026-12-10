@@ -516,8 +516,8 @@ $(function () {
           var ctx = canvas.getContext("2d");
 
           // Put the SVGs back in place
-          elements.each(function () {
-            this.canvas.replaceWith(this.svg);
+          elements.forEach(function (element) {
+            element.canvas.replaceWith(element.svg);
           });
 
           //add water mark
