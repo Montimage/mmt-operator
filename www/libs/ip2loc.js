@@ -1,5 +1,5 @@
 const _global     = require("./global");
-const ipLib       = require("ip");
+const ipLib       = require("./ip-utils");
 const path        = require("path");
 const maxmind     = require('maxmind');
 const config      = require('./config');

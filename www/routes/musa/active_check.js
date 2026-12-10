@@ -1,6 +1,5 @@
 //"use strict"
 
-const request = require('request');
 var count = 0;
 
 function getUrlResponseTime( publisher, url, component_id, metric ){
@@ -10,16 +9,28 @@ function getUrlResponseTime( publisher, url, component_id, metric ){
 	if( url.indexOf("http://") != 0 )
 	   url = "http://" + url;
 	
-	request(url, options, function (error, response, body) {
-		const start_time = new Date();
-		const avail = (!error && response.statusCode == 200) ? 1: 0;
-		//TODO: disable this
-		//avail = Math.round(Math.random());
-		const msg = "50,"+component_id+",\"eth0\","+ ((new Date()).getTime() / 1000 ) +"," + (count ++) + "," +avail +", 1";
-		//console.info( msg );
-		// last element from array is for active check count
-		publisher.publish("metrics.avail", msg);
-	});
+	const controller = new AbortController();
+	const timer = setTimeout(function() {
+		controller.abort();
+	}, options.timeout);
+
+	fetch(url, { signal: controller.signal })
+		.then(function(response) {
+			return response.status;
+		})
+		.catch(function() {
+			return null;
+		})
+		.then(function(status) {
+			clearTimeout(timer);
+			const avail = (status == 200) ? 1: 0;
+			//TODO: disable this
+			//avail = Math.round(Math.random());
+			const msg = "50,"+component_id+",\"eth0\","+ ((new Date()).getTime() / 1000 ) +"," + (count ++) + "," +avail +", 1";
+			//console.info( msg );
+			// last element from array is for active check count
+			publisher.publish("metrics.avail", msg);
+		});
 }
 
 function checkAvailability( publisher, dbconnector ){

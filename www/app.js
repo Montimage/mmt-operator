@@ -1,14 +1,12 @@
 //expressjs
 const express = require('express');
 const session = require('express-session');
-const favicon = require('serve-favicon');
 const morgan = require('morgan');
 const cookieParser = require('cookie-parser');
 const bodyParser = require('body-parser');
 
 //core
 const path = require('path');
-const compress = require('compression');
 const util = require('util');
 const moment = require('moment');
 const fs = require('fs');
@@ -49,7 +47,7 @@ const probe = new Probe();
 const app = express();
 app.config = config;
 
-var socketio = require('socket.io')();
+var socketio = new (require('socket.io').Server)();
 app.socketio = socketio;
 
 var _objRef = {
@@ -105,9 +103,8 @@ if (config.input_mode !== constant.NONE_STR ){
 
 // view engine setup
 app.set('views', path.join(__dirname, 'views'));
-app.set('view engine', 'jade');
+app.set('view engine', 'pug');
 
-//app.use(compress());
 app.use(express.static(path.join(__dirname, 'public'), {
 	lastModified: true,
 	//Set the max-age property of the Cache-Control header in milliseconds: 5minutes

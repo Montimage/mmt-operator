@@ -13,8 +13,6 @@ function setDefaultValue(variable, prop, value) {
 function connect(dbName, callback) {
 
 	const connectOptions = config.database_server.connect_options || {};
-	// an operation will run until it throws a timeout error
-	setDefaultValue( connectOptions, "timeoutMS", 10*1000 );
 	//wait to establish a single TCP socket connection to the server before raising an error. 
 	setDefaultValue( connectOptions, "connectTimeoutMS", 1000 );
 	/** The time in milliseconds to attempt a send or receive on a socket before the attempt times out. */
@@ -87,6 +85,33 @@ function triggerCallback(callback, err, res) {
 	return false;
 }
 
+function normalizeOptionsCallback(options, callback) {
+	if (typeof options === 'function') {
+		callback = options;
+		options = {};
+	}
+	return [options || {}, callback];
+}
+
+function callbackifyMethod(object, methodName) {
+	const originalMethod = object[methodName].bind(object);
+
+	object[methodName] = function() {
+		const args = Array.prototype.slice.call(arguments);
+		const callback = typeof args[args.length - 1] === 'function' ? args.pop() : undefined;
+		const promise = originalMethod.apply(object, args);
+
+		if (typeof callback === 'function') {
+			promise
+				.then(function(result) { callback(null, result); })
+				.catch(function(err) { callback(err); });
+			return;
+		}
+
+		return promise;
+	};
+}
+
 function patchLegacyCollectionMethods(collection) {
 	if (!collection) return;
 
@@ -94,6 +119,10 @@ function patchLegacyCollectionMethods(collection) {
 	if (!collection.insert) {
 		collection.insert = async function(docs, options, callback) {
 			try {
+				const normalized = normalizeOptionsCallback(options, callback);
+				options = normalized[0];
+				callback = normalized[1];
+
 				const isArray = Array.isArray(docs);
 				const result = isArray
 					? await this.insertMany(docs, options)
@@ -111,7 +140,9 @@ function patchLegacyCollectionMethods(collection) {
 	if (!collection.update) {
 		collection.update = async function(filter, update, options, callback) {
 			try {
-				otions = options || {};
+				const normalized = normalizeOptionsCallback(options, callback);
+				options = normalized[0];
+				callback = normalized[1];
 				
 				const result = (options.multi || false)
 					? await this.updateMany(filter, update, options)
@@ -128,7 +159,9 @@ function patchLegacyCollectionMethods(collection) {
 	if (!collection.remove) {
 		collection.remove = async function(filter, options, callback) {
 			try {
-				otions = options || {};
+				const normalized = normalizeOptionsCallback(options, callback);
+				options = normalized[0];
+				callback = normalized[1];
 				
 				const result = (options.justOne || false)
 					? await this.deleteOne(filter, options)
@@ -141,19 +174,10 @@ function patchLegacyCollectionMethods(collection) {
 		};
 	}
 
-	// Optional: legacy count (use countDocuments)
-	if (!collection.count) {
-		collection.count = async function(query, options, callback) {
-			try {
-				const result = await this.countDocuments(query, options);
-				triggerCallback(callback, null, result);
-				return result;
-			} catch (err) {
-				triggerCallback(callback, err);
-				//throw err;
-			}
-		};
-	}
+	// Legacy callbacks are also used with these modern methods.
+	callbackifyMethod(collection, 'deleteMany');
+	callbackifyMethod(collection, 'deleteOne');
+	callbackifyMethod(collection, 'drop');
 }
 
 function patchCursor(cursor, meth) {

@@ -14,7 +14,7 @@ DataCache       = require("./Cache"),
 DBInserter      = require("./DBInserter"),
 FORMAT          = require('util').format,
 enodeb          = require("./enodebData.js"),
-ipLib           = require("ip")
+ipLib           = require("../libs/ip-utils")
 ;
 
 const IP        = new (require("../libs/shared/IP.js"))();
